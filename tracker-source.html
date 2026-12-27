@@ -130,6 +130,10 @@ a { color: inherit; }
 
 /* Search */
 .search { position: relative; margin: 4px 0 10px; }
+.search-row { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; }
+.search-row .search { flex: 1 1 auto; min-width: 0; margin: 0; }
+.st-add-top { flex: 0 0 auto; white-space: nowrap; min-height: 44px; padding: 0 12px; gap: 4px; font-size: 13px; border-radius: 14px; }
+.st-add-top .glyph { width: 15px; height: 15px; }
 .search > .glyph {
   position: absolute;
   left: 14px;
@@ -1057,6 +1061,9 @@ html[data-theme="arcade"] .view-wipe { animation: tabWipe 220ms steps(4) 1; }
 
 /* ---------- Search & inputs ---------- */
 html[data-theme="arcade"] .search { position: relative; margin: 0 0 12px; } 
+html[data-theme="arcade"] .search-row { display: flex; align-items: stretch; gap: 8px; margin: 0 0 12px; }
+html[data-theme="arcade"] .search-row .search { flex: 1 1 auto; min-width: 0; margin: 0; }
+html[data-theme="arcade"] .st-add-top { height: 48px; min-height: 44px; padding: 0 12px; border-radius: 0; font-family: var(--font-kr); font-size: 12px; font-weight: 700; box-shadow: 3px 3px 0 #000; }
 html[data-theme="arcade"] .search > .glyph { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--cyan); pointer-events: none; } 
 html[data-theme="arcade"] .search input {
   width: 100%; height: 48px; min-height: 44px;
@@ -1734,9 +1741,14 @@ html[data-theme="arcade"] .theme-btn:focus-visible { outline: 2px solid var(--cy
   </section>
 
   <section id="viewStore" role="tabpanel" aria-labelledby="tabStore" hidden>
-    <div class="search">
-      <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
-      <input id="stSearch" type="search" placeholder="매장명·대표·주소·동·메모 검색" aria-label="매장 검색" autocomplete="off">
+    <div class="search-row">
+      <div class="search">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+        <input id="stSearch" type="search" placeholder="매장명·대표·주소·동·메모 검색" aria-label="매장 검색" autocomplete="off">
+      </div>
+      <button type="button" class="btn sm ghost st-add-top" id="addStoreBtn" aria-label="매장 추가">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>추가
+      </button>
     </div>
     <p class="hint" id="storeIntro"></p>
     <div class="chips" id="segChips" role="group" aria-label="동선 구간 필터"></div>
@@ -1745,9 +1757,6 @@ html[data-theme="arcade"] .theme-btn:focus-visible { outline: 2px solid var(--cy
       <button type="button" class="btn wide ghost" id="moreBtn" hidden></button>
       <button type="button" class="btn wide ghost" id="csvBtn">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>매장 목록 CSV 내보내기
-      </button>
-      <button type="button" class="btn wide ghost" id="addStoreBtn">
-        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>매장 추가
       </button>
     </div>
   </section>
