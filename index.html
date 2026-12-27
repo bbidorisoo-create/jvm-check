@@ -1916,6 +1916,26 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
     try { return new URL(u).hostname; } catch (e) { return ''; }
   }
 
+  function naverMapUrl(q) {
+    const enc = encodeURIComponent(q);
+    const web = 'https://m.map.naver.com/search?query=' + enc;
+    const ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) {
+      return 'intent://search?query=' + enc +
+        '&appname=https%3A%2F%2Fbbidorisoo-create.github.io%2Fjvm-check%2F' +
+        '#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;' +
+        'S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+    }
+    if (/iPhone|iPad|iPod/i.test(ua)) {
+      return 'nmap://search?query=' + enc + '&appname=https%3A%2F%2Fbbidorisoo-create.github.io%2Fjvm-check%2F';
+    }
+    return 'https://map.naver.com/p/search/' + enc;
+  }
+  function naverLinkAttrs() {
+    const ua = navigator.userAgent || '';
+    return /Android|iPhone|iPad|iPod/i.test(ua) ? '' : ' target="_blank" rel="noopener"';
+  }
+
   function telHref(phone) {
     const digits = String(phone || '').replace(/[^0-9+]/g, '');
     return digits.length >= 3 ? 'tel:' + digits : '';
@@ -2535,7 +2555,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
     const phone = s._phone || '';
     const tel = telHref(phone);
     const q = mapQuery(s);
-    const naver = 'https://m.map.naver.com/search?query=' + encodeURIComponent(q);
+    const naver = naverMapUrl(q);
     const kakao = 'https://map.kakao.com/link/search/' + encodeURIComponent(q);
     const srcUrl = safeHttp(s.sourceUrl);
     const rc = rgCls(s.routeSegment);
@@ -2561,7 +2581,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
       (s.featureMemo ? '<p class="feature">특징 · ' + esc(s.featureMemo) + '</p>' : '') +
       (s._memo ? '<p class="memo"><span class="k">메모</span>' + esc(s._memo) + '</p>' : '') +
       '<div class="map-links">' +
-        '<a class="btn ghost sm" href="' + esc(naver) + '" target="_blank" rel="noopener"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>네이버지도</a>' +
+        '<a class="btn ghost sm" href="' + esc(naver) + '"' + naverLinkAttrs() + '><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>네이버지도</a>' +
         '<a class="btn ghost sm" href="' + esc(kakao) + '" target="_blank" rel="noopener"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>카카오맵</a>' +
         (srcUrl ? '<a class="btn ghost sm" href="' + esc(srcUrl) + '" target="_blank" rel="noopener">출처: ' + esc(s.sourceName || hostOf(srcUrl)) + '</a>' : '') +
       '</div>' +
@@ -3108,7 +3128,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
     const phone = s._phone || '';
     const tel = telHref(phone);
     const q = mapQuery(s);
-    const naver = 'https://m.map.naver.com/search?query=' + encodeURIComponent(q);
+    const naver = naverMapUrl(q);
     const kakao = 'https://map.kakao.com/link/search/' + encodeURIComponent(q);
     const isDone = !!(item.done || s._done);
     const rc = rgCls(s.routeSegment);
@@ -3128,7 +3148,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
       (s.address ? '<p class="addr">' + esc(s.address) + '</p>' : '') +
       '<div class="phone-row">' +
         (tel ? '<a class="tel" href="' + esc(tel) + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>' + esc(phone) + '</a>' : '') +
-        '<a class="btn ghost sm" href="' + esc(naver) + '" target="_blank" rel="noopener"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>네이버지도</a>' +
+        '<a class="btn ghost sm" href="' + esc(naver) + '"' + naverLinkAttrs() + '><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>네이버지도</a>' +
         '<a class="btn ghost sm" href="' + esc(kakao) + '" target="_blank" rel="noopener"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>카카오맵</a>' +
       '</div>' +
       (s.featureMemo ? '<p class="feature">특징 · ' + esc(s.featureMemo) + '</p>' : '') +

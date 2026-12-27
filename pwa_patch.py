@@ -63,6 +63,34 @@ FONT_PATCHES = [
     ),
 ]
 
+NAVER_HELPER_OLD = "  function telHref(phone) {"
+NAVER_HELPER_NEW = """  function naverMapUrl(q) {
+    const enc = encodeURIComponent(q);
+    const web = 'https://m.map.naver.com/search?query=' + enc;
+    const ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) {
+      return 'intent://search?query=' + enc +
+        '&appname=https%3A%2F%2Fbbidorisoo-create.github.io%2Fjvm-check%2F' +
+        '#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;' +
+        'S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+    }
+    if (/iPhone|iPad|iPod/i.test(ua)) {
+      return 'nmap://search?query=' + enc + '&appname=https%3A%2F%2Fbbidorisoo-create.github.io%2Fjvm-check%2F';
+    }
+    return 'https://map.naver.com/p/search/' + enc;
+  }
+  function naverLinkAttrs() {
+    const ua = navigator.userAgent || '';
+    return /Android|iPhone|iPad|iPod/i.test(ua) ? '' : ' target="_blank" rel="noopener"';
+  }
+
+  function telHref(phone) {"""
+
+NAVER_LINE_OLD = "    const naver = 'https://m.map.naver.com/search?query=' + encodeURIComponent(q);"
+NAVER_LINE_NEW = "    const naver = naverMapUrl(q);"
+NAVER_A_OLD = """'<a class="btn ghost sm" href="' + esc(naver) + '" target="_blank" rel="noopener"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>네이버지도</a>'"""
+NAVER_A_NEW = """'<a class="btn ghost sm" href="' + esc(naver) + '"' + naverLinkAttrs() + '><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>네이버지도</a>'"""
+
 END_OLD = "</script>\n</body>\n</html>"
 PWA_TAIL = """</script>
 <script>
@@ -148,7 +176,30 @@ def main() -> int:
     if not title_ok:
         return 2
 
-    # 4) 끝: Service Worker 등록 + theme-color 동기화
+    # 4) 네이버지도 앱 직행(Android intent:// · iOS nmap:// · PC 웹)
+    html, ok = apply_once(
+        html,
+        "helper (naverMapUrl / naverLinkAttrs)",
+        NAVER_HELPER_OLD,
+        NAVER_HELPER_NEW,
+        "function naverMapUrl(q)",
+    )
+    if not ok:
+        return 2
+    if NAVER_LINE_OLD in html:
+        cnt = html.count(NAVER_LINE_OLD)
+        html = html.replace(NAVER_LINE_OLD, NAVER_LINE_NEW)
+        print(f"적용: naver URL 직행 ({cnt}곳)")
+    elif "const naver = naverMapUrl(q);" in html:
+        print("이미 적용됨: naver URL 직행")
+    if NAVER_A_OLD in html:
+        cnt = html.count(NAVER_A_OLD)
+        html = html.replace(NAVER_A_OLD, NAVER_A_NEW)
+        print(f"적용: naver <a> target 분기 ({cnt}곳)")
+    elif "naverLinkAttrs()" in html:
+        print("이미 적용됨: naver <a> target 분기")
+
+    # 5) 끝: Service Worker 등록 + theme-color 동기화
     html, ok = apply_once(
         html,
         "tail (Service Worker 등록·theme-color 동기화)",
