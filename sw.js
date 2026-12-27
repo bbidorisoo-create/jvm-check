@@ -2,7 +2,7 @@
    네트워크 우선(network-first): 열 때마다 최신 페이지를 먼저 받아오고,
    인터넷이 없을 때만 마지막으로 받아둔 화면을 보여줍니다.
    외부 주소(네이버지도·카카오맵·전화 tel:·폰트 CDN·출처 기사 링크)는 가로채지 않습니다. */
-const CACHE = 'jvm-check-v2';
+const CACHE = 'jvm-check-v3';
 const ASSETS = [
   './',
   './index.html',

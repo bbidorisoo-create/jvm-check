@@ -66,13 +66,11 @@ FONT_PATCHES = [
 NAVER_HELPER_OLD = "  function telHref(phone) {"
 NAVER_HELPER_NEW = """  function naverMapUrl(q) {
     const enc = encodeURIComponent(q);
-    const web = 'https://m.map.naver.com/search?query=' + enc;
     const ua = navigator.userAgent || '';
     if (/Android/i.test(ua)) {
       return 'intent://search?query=' + enc +
         '&appname=https%3A%2F%2Fbbidorisoo-create.github.io%2Fjvm-check%2F' +
-        '#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;' +
-        'S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+        '#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end';
     }
     if (/iPhone|iPad|iPod/i.test(ua)) {
       return 'nmap://search?query=' + enc + '&appname=https%3A%2F%2Fbbidorisoo-create.github.io%2Fjvm-check%2F';
