@@ -563,6 +563,19 @@ a { color: inherit; }
 .form-actions { display: flex; gap: 8px; margin-top: 4px; }
 .form-actions .btn { flex: 1; }
 
+/* Backup / restore */
+.backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+.backup-row .btn { min-width: 0; padding: 0 10px; white-space: nowrap; }
+.sr-file { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.backup-preview { gap: 10px; }
+.bp-file { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.45; word-break: break-all; }
+.bp-meta { margin: 2px 0 0; font-size: 12px; color: var(--quiet); }
+.bp-rows { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--fill); display: flex; flex-direction: column; gap: 4px; }
+.bp-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; line-height: 1.45; }
+.bp-row span { color: var(--quiet); flex: 0 0 auto; }
+.bp-row b { font-weight: 700; text-align: right; min-width: 0; }
+.bp-note { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
+
 /* Toast */
 #toast {
   position: fixed;
@@ -1430,7 +1443,17 @@ html[data-theme="arcade"] .row2 { display: grid; grid-template-columns: 1fr 1fr;
  html[data-theme="arcade"] .row2 { grid-template-columns: 1fr; }   }
 html[data-theme="arcade"] .form-error { margin: 0; padding: 8px 10px; border: 2px solid var(--red); background: var(--inset); color: var(--red); font-family: var(--font-kr); font-size: 12px; font-weight: 700; } 
 html[data-theme="arcade"] .form-actions { display: flex; gap: 8px; margin-top: 4px; } 
-html[data-theme="arcade"] .form-actions .btn { flex: 1; } 
+html[data-theme="arcade"] .form-actions .btn { flex: 1; }
+html[data-theme="arcade"] .backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+html[data-theme="arcade"] .backup-row .btn { width: 100%; min-width: 0; min-height: 44px; padding: 0 8px; font-family: var(--font-kr); font-size: 12px; }
+html[data-theme="arcade"] .sr-file { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+html[data-theme="arcade"] .bp-file { margin: 0; font-family: var(--font-kr); font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--text); word-break: break-all; }
+html[data-theme="arcade"] .bp-meta { margin: 4px 0 0; font-family: var(--font-sans); font-weight: 500; font-size: 12px; color: var(--text-2); }
+html[data-theme="arcade"] .bp-note { margin: 0; font-family: var(--font-sans); font-weight: 500; font-size: 12px; line-height: 1.55; color: var(--text-2); }
+html[data-theme="arcade"] .bp-rows { margin: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; background: var(--inset); border: 2px solid var(--line); border-radius: 0; }
+html[data-theme="arcade"] .bp-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; line-height: 1.45; }
+html[data-theme="arcade"] .bp-row span { flex: 0 0 auto; color: var(--text-2); font-family: var(--font-sans); font-weight: 500; }
+html[data-theme="arcade"] .bp-row b { min-width: 0; text-align: right; font-family: var(--font-kr); font-weight: 700; color: var(--text); } 
 
 /* ---------- Toast ---------- */
 html[data-theme="arcade"] #toast {
@@ -1699,6 +1722,7 @@ html[data-theme="arcade"] .theme-btn:focus-visible { outline: 2px solid var(--cy
 <symbol id="glyph-chevron-right" viewBox="0 0 8 8"><rect x="2" y="1" width="2" height="1"/><rect x="3" y="2" width="2" height="1"/><rect x="4" y="3" width="2" height="1"/><rect x="4" y="4" width="2" height="1"/><rect x="3" y="5" width="2" height="1"/><rect x="2" y="6" width="2" height="1"/></symbol>
 <symbol id="glyph-chevron-down" viewBox="0 0 8 8"><rect x="0" y="2" width="2" height="1"/><rect x="6" y="2" width="2" height="1"/><rect x="1" y="3" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/><rect x="2" y="4" width="4" height="1"/><rect x="3" y="5" width="2" height="1"/></symbol>
 <symbol id="glyph-download" viewBox="0 0 8 8"><rect x="3" y="0" width="2" height="1"/><rect x="3" y="1" width="2" height="1"/><rect x="3" y="2" width="2" height="1"/><rect x="0" y="3" width="8" height="1"/><rect x="3" y="4" width="2" height="1"/><rect x="2" y="5" width="4" height="1"/><rect x="1" y="6" width="6" height="1"/></symbol>
+<symbol id="glyph-upload" viewBox="0 0 8 8"><rect x="3" y="0" width="2" height="1"/><rect x="2" y="1" width="4" height="1"/><rect x="1" y="2" width="6" height="1"/><rect x="0" y="3" width="8" height="1"/><rect x="3" y="4" width="2" height="1"/><rect x="3" y="5" width="2" height="1"/><rect x="0" y="6" width="8" height="1"/></symbol>
 <symbol id="glyph-phone" viewBox="0 0 8 8"><rect x="2" y="0" width="4" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="2" y="6" width="4" height="1"/><rect x="3" y="7" width="2" height="1"/></symbol>
 <symbol id="glyph-pencil" viewBox="0 0 8 8"><rect x="6" y="0" width="2" height="1"/><rect x="5" y="1" width="3" height="1"/><rect x="4" y="2" width="3" height="1"/><rect x="3" y="3" width="3" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="1" y="5" width="3" height="1"/><rect x="0" y="6" width="3" height="1"/><rect x="0" y="7" width="2" height="1"/></symbol>
 <symbol id="glyph-arrow-right" viewBox="0 0 8 8"><rect x="5" y="1" width="1" height="1"/><rect x="5" y="2" width="2" height="1"/><rect x="0" y="3" width="8" height="1"/><rect x="0" y="4" width="8" height="1"/><rect x="5" y="5" width="2" height="1"/><rect x="5" y="6" width="1" height="1"/></symbol>
@@ -1786,6 +1810,14 @@ html[data-theme="arcade"] .theme-btn:focus-visible { outline: 2px solid var(--cy
       </div>
       <button type="button" class="btn sm ghost st-add-top" id="addStoreBtn" aria-label="매장 추가">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>추가
+      </button>
+    </div>
+    <div class="backup-row" role="group" aria-label="백업 및 복원">
+      <button type="button" class="btn ghost sm" id="backupExportBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>백업 내보내기
+      </button>
+      <button type="button" class="btn ghost sm" id="backupImportBtn">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>백업 불러오기
       </button>
     </div>
     <p class="hint" id="storeIntro"></p>
@@ -1905,6 +1937,7 @@ html[data-theme="arcade"] .theme-btn:focus-visible { outline: 2px solid var(--cy
   </div>
 </div>
 
+<input type="file" id="backupFileInput" class="sr-file" accept=".json,application/json" aria-label="백업 파일 선택" tabindex="-1">
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -3004,6 +3037,181 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
     showToast('CSV 파일을 만들었어요');
   }
 
+  /* ---------- Backup export / import (JSON) ---------- */
+
+  const BACKUP_APP = 'jvm-check';
+  const BACKUP_VERSION = 1;
+  const BACKUP_EXACT_KEYS = ['jvm_check_ui_theme', 'st_custom_ids', 'rel_custom_ids'];
+  const BACKUP_PREFIXES = [
+    'st_ov_', 'st_custom_', 'st_chk_', 'st_meta_',
+    'rel_edit_', 'rel_custom_', 'rel_done_',
+    'dl_item_', 'dl_ids_'
+  ];
+  function isBackupKey(k) {
+    if (typeof k !== 'string' || !k) return false;
+    if (BACKUP_EXACT_KEYS.indexOf(k) >= 0) return true;
+    for (let i = 0; i < BACKUP_PREFIXES.length; i++) {
+      const p = BACKUP_PREFIXES[i];
+      if (k.length > p.length && k.indexOf(p) === 0) return true;
+    }
+    return false;
+  }
+  function localDateStamp() {
+    const d = new Date();
+    const p = (n) => (n < 10 ? '0' : '') + n;
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function collectBackupData() {
+    const data = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!isBackupKey(k)) continue;
+        const v = localStorage.getItem(k);
+        if (typeof v === 'string') data[k] = v;
+      }
+    } catch (e) {}
+    return data;
+  }
+  function exportBackup() {
+    const data = collectBackupData();
+    const count = Object.keys(data).length;
+    if (!count) { showToast('저장된 기록이 없어요'); return; }
+    const payload = { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), count: count, data: data };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'jvm-check-backup-' + localDateStamp() + '.json';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast('백업 파일을 저장했어요 (' + count + '건)');
+  }
+  function summarizeBackupData(data) {
+    const s = {
+      dailyItems: 0, dailyNotes: 0, days: {}, dailyLists: 0,
+      storeOv: 0, storeMeta: 0, storeCustom: 0, storeChk: 0,
+      relEdit: 0, relCustom: 0, relDone: 0, theme: null, other: 0
+    };
+    Object.keys(data).forEach((k) => {
+      if (k === 'jvm_check_ui_theme') { s.theme = data[k]; return; }
+      if (k === 'st_custom_ids' || k === 'rel_custom_ids') return;
+      if (k.indexOf('dl_item_') === 0) {
+        s.dailyItems++;
+        const m = k.match(/^dl_item_(\d{4}-\d{2}-\d{2})_/);
+        if (m) s.days[m[1]] = true;
+        try {
+          const o = JSON.parse(data[k]);
+          if (o && typeof o.note === 'string' && o.note.trim()) s.dailyNotes++;
+        } catch (e) {}
+        return;
+      }
+      if (k.indexOf('dl_ids_') === 0) {
+        s.dailyLists++;
+        const d = k.slice('dl_ids_'.length);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d)) s.days[d] = true;
+        return;
+      }
+      if (k.indexOf('st_ov_') === 0) { s.storeOv++; return; }
+      if (k.indexOf('st_meta_') === 0) { s.storeMeta++; return; }
+      if (k.indexOf('st_custom_') === 0) { s.storeCustom++; return; }
+      if (k.indexOf('st_chk_') === 0) { s.storeChk++; return; }
+      if (k.indexOf('rel_edit_') === 0) { s.relEdit++; return; }
+      if (k.indexOf('rel_custom_') === 0) { s.relCustom++; return; }
+      if (k.indexOf('rel_done_') === 0) { s.relDone++; return; }
+      s.other++;
+    });
+    s.dayList = Object.keys(s.days).sort();
+    return s;
+  }
+  function parseBackupObject(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    let src = obj;
+    let exportedAt = typeof obj.exportedAt === 'string' ? obj.exportedAt : '';
+    if (obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) src = obj.data;
+    const data = {};
+    Object.keys(src).forEach((k) => {
+      const v = src[k];
+      if (isBackupKey(k) && typeof v === 'string') data[k] = v;
+    });
+    if (!Object.keys(data).length) return null;
+    return { exportedAt: exportedAt, data: data, summary: summarizeBackupData(data) };
+  }
+  function formatBackupTime(iso) {
+    if (!iso) return '';
+    const t = new Date(iso);
+    if (isNaN(t.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(t) + ' (KST)';
+    } catch (e) { return ''; }
+  }
+  function backupPreviewHtml(fileName, parsed) {
+    const s = parsed.summary;
+    const rows = [];
+    rows.push(['데일리 기록', s.dailyItems
+      ? s.dailyItems + '건' + (s.dayList.length ? ' · ' + s.dayList.length + '일' : '') + (s.dailyNotes ? ' · 메모 ' + s.dailyNotes + '개' : '')
+      : '없음']);
+    const storeBits = [];
+    if (s.storeOv) storeBits.push('수정 ' + s.storeOv + '건');
+    if (s.storeMeta) storeBits.push('메모·전화 ' + s.storeMeta + '건');
+    if (s.storeChk) storeBits.push('방문 체크 ' + s.storeChk + '건');
+    if (s.storeCustom) storeBits.push('추가 매장 ' + s.storeCustom + '곳');
+    rows.push(['매장 정보', storeBits.length ? storeBits.join(' · ') : '없음']);
+    const relBits = [];
+    if (s.relEdit) relBits.push('수정 ' + s.relEdit + '건');
+    if (s.relCustom) relBits.push('추가 ' + s.relCustom + '건');
+    if (s.relDone) relBits.push('완료 ' + s.relDone + '건');
+    rows.push(['출시 일정', relBits.length ? relBits.join(' · ') : '없음']);
+    rows.push(['테마', s.theme == null ? '미포함' : (s.theme === 'arcade' ? '포함 (아케이드)' : '포함 (기본)')]);
+    const time = formatBackupTime(parsed.exportedAt);
+    const total = Object.keys(parsed.data).length;
+    const rowHtml = rows.map((r) => '<div class="bp-row"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>').join('');
+    return '<div class="form backup-preview">' +
+      '<div>' +
+        '<p class="bp-file">' + esc(fileName || 'backup.json') + '</p>' +
+        '<p class="bp-meta">' + (time ? esc(time) + ' 내보냄 · ' : '') + '총 ' + total + '건</p>' +
+      '</div>' +
+      '<div class="bp-rows">' + rowHtml + '</div>' +
+      '<p class="bp-note">같은 날짜·매장 항목은 백업 파일 값으로 바뀌고, 백업에 없는 기존 기록은 그대로 유지돼요.</p>' +
+      '<div class="form-actions">' +
+        '<button type="button" class="btn ghost" id="backupCancel">취소</button>' +
+        '<button type="button" class="btn" id="backupConfirm">불러오기</button>' +
+      '</div>' +
+    '</div>';
+  }
+  function applyBackupImport(parsed) {
+    let n = 0;
+    Object.keys(parsed.data).forEach((k) => {
+      try { localStorage.setItem(k, parsed.data[k]); n++; } catch (e) {}
+    });
+    closeModal();
+    if (!n) { showToast('올바른 백업 파일이 아니에요'); return; }
+    setTheme(getSavedTheme(), false);
+    refreshAllViews();
+    showToast('백업 ' + n + '건을 불러왔어요');
+  }
+  function handleBackupFile(fileName, text) {
+    let obj = null;
+    try { obj = JSON.parse(text); } catch (e) { obj = null; }
+    const parsed = obj ? parseBackupObject(obj) : null;
+    if (!parsed) { showToast('올바른 백업 파일이 아니에요'); return; }
+    openModal('백업 불러오기', backupPreviewHtml(fileName, parsed), (body) => {
+      const cancel = body.querySelector('#backupCancel');
+      const confirm = body.querySelector('#backupConfirm');
+      if (cancel) cancel.addEventListener('click', closeModal);
+      if (confirm) confirm.addEventListener('click', () => applyBackupImport(parsed));
+    });
+  }
+  function openBackupImport() {
+    const input = $('#backupFileInput');
+    if (!input) return;
+    input.value = '';
+    input.click();
+  }
+
   /* ---------- Daily checklist ---------- */
 
   function shiftDate(dateStr, delta) {
@@ -3768,6 +3976,18 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
     });
 
     $('#csvBtn').addEventListener('click', exportCsv);
+    $('#backupExportBtn').addEventListener('click', exportBackup);
+    $('#backupImportBtn').addEventListener('click', openBackupImport);
+    $('#backupFileInput').addEventListener('change', (ev) => {
+      const input = ev.target;
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { handleBackupFile(file.name, String(reader.result || '')); };
+      reader.onerror = () => { showToast('올바른 백업 파일이 아니에요'); };
+      reader.readAsText(file);
+    });
     $('#addStoreBtn').addEventListener('click', openStoreAddModal);
 
     /* Daily tab events */
