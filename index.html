@@ -474,6 +474,14 @@ a { color: inherit; }
 .feature { margin: 3px 0 0; font-size: 12px; color: var(--quiet); }
 .memo { margin: 3px 0 0; font-size: 12.5px; }
 .memo .k { font-size: 11px; color: var(--quiet); font-weight: 600; margin-right: 4px; }
+.sc-manager { margin-top: 2px; }
+.acct { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--text); }
+.acct .k { font-size: 11px; color: var(--quiet); font-weight: 600; }
+.acct-v { min-width: 0; overflow-wrap: anywhere; }
+.copy-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 0 9px; border: 0; border-radius: 999px; background: var(--fill); color: var(--text); font: inherit; font-size: 11px; font-weight: 600; line-height: 1; cursor: pointer; }
+.copy-btn:active { transform: scale(.97); }
+.copy-btn.is-copied { background: var(--key); color: var(--on-key); }
+.dl-card .acct { margin-top: 4px; font-size: 12px; line-height: 1.35; }
 .map-links { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 
 /* Footer */
@@ -1349,6 +1357,12 @@ html[data-theme="arcade"] .map-links { display: flex; flex-wrap: wrap; gap: 6px;
 html[data-theme="arcade"] .feature { margin: 6px 0 0; font-family: var(--font-sans); font-weight: 500; font-size: 12px; line-height: 1.6; color: var(--text-2); } 
 html[data-theme="arcade"] .memo { margin: 4px 0 0; font-family: var(--font-sans); font-weight: 500; font-size: 12px; line-height: 1.6; color: var(--text); } 
 html[data-theme="arcade"] .memo .k { font-family: var(--font-kr); font-size: 10px; font-weight: 700; color: var(--yellow); margin-right: 5px; } 
+html[data-theme="arcade"] .acct { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; font-family: var(--font-sans); font-weight: 500; font-size: 12px; line-height: 1.6; color: var(--text); } 
+html[data-theme="arcade"] .acct .k { font-family: var(--font-kr); font-size: 10px; font-weight: 700; color: var(--yellow); } 
+html[data-theme="arcade"] .copy-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 10px; border: 2px solid var(--line); border-radius: 0; background: var(--inset); color: var(--text-2); font-family: var(--font-kr); font-size: 10px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: none; } 
+html[data-theme="arcade"] .copy-btn:active { transform: translate(2px, 2px); border-color: var(--cyan); color: var(--cyan); } 
+html[data-theme="arcade"] .copy-btn.is-copied { background: var(--cyan); border-color: var(--cyan); color: var(--bg); } 
+html[data-theme="arcade"] .dl-card .acct { margin-top: 6px; } 
 
 /* ---------- Footer ---------- */
 html[data-theme="arcade"] .footnote { margin: 18px 2px 0; font-family: var(--font-sans); font-weight: 500; font-size: 11px; line-height: 1.7; color: var(--text-3); } 
@@ -1768,7 +1782,7 @@ html[data-theme="arcade"] .theme-btn:focus-visible { outline: 2px solid var(--cy
     <div class="search-row">
       <div class="search">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
-        <input id="stSearch" type="search" placeholder="매장명·대표·주소·동·메모 검색" aria-label="매장 검색" autocomplete="off">
+        <input id="stSearch" type="search" placeholder="매장명·대표·담당자·주소·동·메모 검색" aria-label="매장 검색" autocomplete="off">
       </div>
       <button type="button" class="btn sm ghost st-add-top" id="addStoreBtn" aria-label="매장 추가">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>추가
@@ -1957,6 +1971,58 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
   }
   function lsRemove(k) {
     try { localStorage.removeItem(k); } catch (e) {}
+  }
+
+  function copyText(text) {
+    return new Promise((resolve) => {
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          ta.remove();
+          resolve(!!ok);
+        } catch (e) { resolve(false); }
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => resolve(true)).catch(fallback);
+        } else fallback();
+      } catch (e) { fallback(); }
+    });
+  }
+
+  function selectElText(el) {
+    if (!el) return;
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+  }
+
+  function handleAcctCopy(btn) {
+    const st = STORES.find((x) => String(x.id) === String(btn.dataset.id));
+    const text = st ? String(st._account || st.account || '') : '';
+    if (!text) return;
+    copyText(text).then((ok) => {
+      if (!ok) { selectElText(btn.previousElementSibling); return; }
+      btn.textContent = '복사됨';
+      btn.classList.add('is-copied');
+      clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(() => { btn.textContent = '복사'; btn.classList.remove('is-copied'); }, 1600);
+      showToast('계좌를 복사했어요');
+    });
   }
 
   /* ---------- Dual theme (default <-> arcade) ---------- */
@@ -2151,6 +2217,8 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
       s._phone = Object.prototype.hasOwnProperty.call(m, 'phone') ? String(m.phone || '') : String(s.phone || '');
       s._memo = typeof m.memo === 'string' ? m.memo : '';
       s._owner = typeof s.owner === 'string' ? s.owner : (typeof m.owner === 'string' ? m.owner : '');
+      s._manager = typeof s.manager === 'string' ? s.manager : (typeof m.manager === 'string' ? m.manager : '');
+      s._account = typeof s.account === 'string' ? s.account : (typeof m.account === 'string' ? m.account : '');
     });
     list.sort((a, b) => {
       const ao = Number(a.routeOrder) || 99, bo = Number(b.routeOrder) || 99;
@@ -2580,11 +2648,13 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
         '<h3>' + esc(s.name) + '</h3>' +
       '</div>' +
       (s._owner ? '<p class="addr">대표 · ' + esc(s._owner) + '</p>' : '') +
+      (s._manager ? '<p class="addr sc-manager">담당 · ' + esc(s._manager) + '</p>' : '') +
       (s.address ? '<p class="addr">' + esc(s.address) + '</p>' : '') +
       '<div class="phone-row">' +
         (tel ? '<a class="tel" href="' + esc(tel) + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>' + esc(phone) + '</a>' : '') +
         dailyToggleBtnHtml(s.id) +
       '</div>' +
+      (s._account ? '<p class="acct"><span class="k">계좌</span><span class="acct-v">' + esc(s._account) + '</span><button type="button" class="copy-btn" data-act="st-copy-acct" data-id="' + esc(s.id) + '" aria-label="' + esc(s.name) + ' 계좌 복사">복사</button></p>' : '') +
       (s.featureMemo ? '<p class="feature">특징 · ' + esc(s.featureMemo) + '</p>' : '') +
       (s._memo ? '<p class="memo"><span class="k">메모</span>' + esc(s._memo) + '</p>' : '') +
       '<div class="map-links">' +
@@ -2604,7 +2674,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
       else if (state.visit === 'move' && !s._move) return false;
       else if (state.visit === 'done' && !s._done) return false;
       if (!q) return true;
-      const hay = [s.name, s._owner, s.area, s.address, s.routeSegment, s.region, s.featureMemo, s._memo, s._phone, s.sourceName].join(' ').toLowerCase();
+      const hay = [s.name, s._owner, s._manager, s._account, s.area, s.address, s.routeSegment, s.region, s.featureMemo, s._memo, s._phone, s.sourceName].join(' ').toLowerCase();
       return hay.includes(q);
     });
   }
@@ -2748,6 +2818,10 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
         '<div class="field"><label for="s_phone">전화번호 <span class="hint-line">선택</span></label>' +
           '<input id="s_phone" name="phone" type="tel" inputmode="tel" maxlength="30" placeholder="예: 031-123-4567" value="' + esc(s._phone || s.phone || '') + '"></div>' +
       '</div>' +
+      '<div class="field"><label for="s_manager">담당자 <span class="hint-line">선택</span></label>' +
+        '<input id="s_manager" name="manager" type="text" maxlength="40" placeholder="예: 홍길동 팀장" value="' + esc(s._manager || s.manager || '') + '"></div>' +
+      '<div class="field"><label for="s_account">계좌 <span class="hint-line">선택</span></label>' +
+        '<input id="s_account" name="account" type="text" maxlength="80" placeholder="예: 국민 123456-01-234567 (예금주)" value="' + esc(s._account || s.account || '') + '"></div>' +
       '<div class="row2">' +
         '<div class="field"><label for="s_type">구분</label>' +
           '<div class="select-wrap"><select id="s_type" name="storeType">' + typeOptions(s.storeType || 'new') + '</select>' +
@@ -2830,6 +2904,8 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
       const base = {
         name: name,
         owner: get('owner'),
+        manager: get('manager'),
+        account: get('account'),
         phone: get('phone'),
         storeType: get('storeType') || 'new',
         routeSegment: segName,
@@ -2856,6 +2932,8 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
           meta.phone = base.phone;
           meta.memo = memo;
           meta.owner = base.owner;
+          meta.manager = base.manager;
+          meta.account = base.account;
           ok = lsSet('st_meta_' + existing.id, JSON.stringify(meta));
         }
       } else {
@@ -2892,7 +2970,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
   }
 
   function exportCsv() {
-    const rows = [['번호', '동선번호', '동선구간', '매장명', '구분', '주소', '전화번호', '방문요청', '정보이동', '방문완료', '메모', '특징', '출처']];
+    const rows = [['번호', '동선번호', '동선구간', '매장명', '구분', '주소', '전화번호', '담당자', '계좌', '방문요청', '정보이동', '방문완료', '메모', '특징', '출처']];
     STORES.forEach((s, i) => {
       rows.push([
         i + 1,
@@ -2902,6 +2980,8 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
         typeLabel(s.storeType),
         s.address || '',
         s._phone || '',
+        s._manager || '',
+        s._account || '',
         s._req ? 'Y' : '',
         s._move ? 'Y' : '',
         s._done ? 'Y' : '',
@@ -3152,12 +3232,14 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
           '<svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>' +
       '</div>' +
       '<h3 class="dl-name">' + esc(s.name) + '</h3>' +
+      (s._manager ? '<p class="addr sc-manager">담당 · ' + esc(s._manager) + '</p>' : '') +
       (s.address ? '<p class="addr">' + esc(s.address) + '</p>' : '') +
       '<div class="phone-row">' +
         (tel ? '<a class="tel" href="' + esc(tel) + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>' + esc(phone) + '</a>' : '') +
         '<a class="btn ghost sm" href="' + esc(naver) + '"' + naverLinkAttrs() + '><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>네이버지도</a>' +
         '<a class="btn ghost sm" href="' + esc(kakao) + '" target="_blank" rel="noopener"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>카카오맵</a>' +
       '</div>' +
+      (s._account ? '<p class="acct"><span class="k">계좌</span><span class="acct-v">' + esc(s._account) + '</span><button type="button" class="copy-btn" data-act="st-copy-acct" data-id="' + esc(id) + '" aria-label="' + esc(s.name) + ' 계좌 복사">복사</button></p>' : '') +
       (s.featureMemo ? '<p class="feature">특징 · ' + esc(s.featureMemo) + '</p>' : '') +
       (s._memo ? '<p class="memo"><span class="k">매장 메모</span>' + esc(s._memo) + '</p>' : '') +
       '<div class="checks dl-checks" role="group" aria-label="' + esc(s.name) + ' 데일리 체크">' +
@@ -3195,7 +3277,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
       if (f === 'todo' && entryDone(e)) return false;
       if (f === 'done' && !entryDone(e)) return false;
       if (q) {
-        const hay = [s.name, s.area, s.routeSegment, s.address, s.featureMemo, s._memo, item.note, item.issue ? '특이사항' : ''].join(' ').toLowerCase();
+        const hay = [s.name, s._manager, s._account, s.area, s.routeSegment, s.address, s.featureMemo, s._memo, item.note, item.issue ? '특이사항' : ''].join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -3220,7 +3302,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
     const q = state.dlPickQuery.trim().toLowerCase();
     if (!q) { box.innerHTML = ''; return; }
     const matches = STORES.filter((s) => {
-      const hay = [s.name, s.area, s.routeSegment, s.region, s.address, s.featureMemo, s._memo].join(' ').toLowerCase();
+      const hay = [s.name, s._manager, s._account, s.area, s.routeSegment, s.region, s.address, s.featureMemo, s._memo].join(' ').toLowerCase();
       return hay.includes(q);
     });
     if (!matches.length) {
@@ -3271,7 +3353,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
     if (f === 'todo' && entryDone(e)) return false;
     if (f === 'done' && !entryDone(e)) return false;
     if (q) {
-      const hay = [s.name, s.area, s.routeSegment, s.address, s.featureMemo, s._memo, item.note, item.issue ? '특이사항' : ''].join(' ').toLowerCase();
+      const hay = [s.name, s._manager, s._account, s.area, s.routeSegment, s.address, s.featureMemo, s._memo, item.note, item.issue ? '특이사항' : ''].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -3456,7 +3538,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
     const date = state.dailyDate;
     const entries = dailyEntries(date);
     if (!entries.length) { showToast('내보낼 데일리 항목이 없어요'); return; }
-    const rows = [['날짜', '매장명', '동', '구분', '주소', '전화번호', '방문요청', '특이사항', '방문완료', '그날 메모', '매장 특징', '매장 메모']];
+    const rows = [['날짜', '매장명', '동', '구분', '주소', '전화번호', '담당자', '계좌', '방문요청', '특이사항', '방문완료', '그날 메모', '매장 특징', '매장 메모']];
     entries.forEach((e) => {
       const s = e.s, item = e.item;
       rows.push([
@@ -3466,6 +3548,8 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
         typeLabel(s.storeType),
         s.address || '',
         s._phone || '',
+        s._manager || '',
+        s._account || '',
         s._req ? 'Y' : '',
         item.issue ? 'Y' : '',
         (item.done || s._done) ? 'Y' : '',
@@ -3490,7 +3574,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
 
   function exportWeekCsv() {
     const days = weekDatesOf(state.dailyDate);
-    const rows = [['날짜', '요일', '매장명', '동', '구분', '주소', '전화번호', '방문요청', '특이사항', '방문완료', '그날 메모', '매장 특징', '매장 메모']];
+    const rows = [['날짜', '요일', '매장명', '동', '구분', '주소', '전화번호', '담당자', '계좌', '방문요청', '특이사항', '방문완료', '그날 메모', '매장 특징', '매장 메모']];
     let count = 0;
     days.forEach((date) => {
       const entries = dailyEntries(date);
@@ -3506,6 +3590,8 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
           typeLabel(s.storeType),
           s.address || '',
           s._phone || '',
+          s._manager || '',
+          s._account || '',
           s._req ? 'Y' : '',
           item.issue ? 'Y' : '',
           (item.done || s._done) ? 'Y' : '',
@@ -3659,6 +3745,7 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
     $('#storeList').addEventListener('click', (ev) => {
       const btn = ev.target.closest('button[data-act]');
       if (!btn) return;
+      if (btn.dataset.act === 'st-copy-acct') { handleAcctCopy(btn); return; }
       if (btn.dataset.act === 'st-meta') openStoreMetaModal(btn.dataset.id);
       else if (btn.dataset.act === 'st-edit') openStoreEditModal(btn.dataset.id);
       else if (btn.dataset.act === 'st-daily') {
@@ -3811,6 +3898,8 @@ const DATA = {"meta":{"title":"신규폰·매장 트래커","sourceUrl":"https:/
       saveDailyItem(date, id, item);
     });
     $('#dlList').addEventListener('click', (ev) => {
+      const copyBtn = ev.target.closest('button[data-act="st-copy-acct"]');
+      if (copyBtn) { handleAcctCopy(copyBtn); return; }
       const btn = ev.target.closest('button[data-act="dl-remove"]');
       if (!btn) return;
       removeFromDaily(state.dailyDate, btn.dataset.id);
